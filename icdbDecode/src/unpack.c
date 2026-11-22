@@ -29,6 +29,7 @@
 #include "log.h"		// Required for myprint
 #include "stringutil.h" // Required for createPath
 #include "list.h"		// Required for list
+#include "analyzer.h"	// Required for analyze
 
 #ifdef WIN32 // Building for Windows
 	#include <windows.h> // Required for Linking of files
@@ -128,13 +129,13 @@ typedef struct fragment_struct
 int nontDecompress = 0;
 int linkLongLongFiles = 0;
 int noLongLongFiles = 0;
+int anaylzeFiles = 0;
 
 int storepathLength = 0;
 char* storepath = NULL;
 
 int databasepathLength = 0;
 char* databasepath = NULL;
-
 
 /*
 ******************************************************************
@@ -688,6 +689,14 @@ int exportFiles(FILE* sourceFile, databaseHeader_Struct* databaseHeader, file_st
 				}
 				fclose(destFile);
 				myPrint("\n");
+
+				if(anaylzeFiles && file[i]->filename[file[i]->filename_length - 1] == 'v' && file[i]->filename[file[i]->filename_length - 2] == '.')
+				{
+					char* tempPath = NULL;
+					unsigned int tempPathLen = assemblePath(&tempPath, storepath, storepathLength, file[i]->filename, file[i]->filename_length, '\0');
+					Analyzer(tempPath);
+					free(tempPath);
+				}
 			}
 			else
 			{

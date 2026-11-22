@@ -106,7 +106,7 @@ void removeFilenameExtension(char* string, uint32_t* length)
 				*length += 1 - i; // String length
 				break;
 			}
-			else if (string[*length - i] == DIR_SEPARATOR_WINDOWS || string[*length - i] == DIR_SEPARATOR_UNIX) // No ending
+			else if ((string[*length - i] == DIR_SEPARATOR_WINDOWS || string[*length - i] == DIR_SEPARATOR_UNIX) & i > 0) // No ending
 			{
 				break;
 			}
@@ -129,7 +129,7 @@ unsigned int removeFilePath(char* input, unsigned int length, char** output)
 {
 	unsigned int nameLen = length;
 	*output = input;
-	for (unsigned int i = 0; i < length; i++)
+	for (unsigned int i = 1; i < length; i++)
 	{
 		if (input[length - i] == '\\' || input[length - i] == '/')
 		{

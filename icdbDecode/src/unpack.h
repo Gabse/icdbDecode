@@ -17,6 +17,7 @@
 extern int nontDecompress;
 extern int linkLongLongFiles;
 extern int noLongLongFiles;
+extern int anaylzeFiles;
 
 /*
 ******************************************************************
