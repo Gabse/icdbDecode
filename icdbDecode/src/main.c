@@ -89,6 +89,10 @@ int main(int argc, char** argv)
 		{	
 			noLongLongFiles = 1;
 		}
+		else if ((strcmp(argv[i], "-a") == 0 || strcmp(argv[i], "-A") == 0) && nontDecompress == 0)
+		{	
+			anaylzeFiles = 1;
+		}
 		else if ((strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "-H") == 0))
 		{
 			// Print Help
@@ -100,6 +104,7 @@ int main(int argc, char** argv)
 			printf("Use parameter -c to not decompress files\n");
 			printf("Use parameter -l to link double files\n");
 			printf("Use parameter -n to skip double files\n");
+			printf("Use parameter -a to auto analyze .v files\n");
 			printf("Use parameter -q for quiet mode (faster)\n");
 			printf("Use parameter -h for this help\n\n");
 			printf("This project uses the Zlib library (https://www.zlib.net/) for decompression.\n\n");
