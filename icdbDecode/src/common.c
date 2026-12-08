@@ -734,3 +734,25 @@ string_struct CopyString(string_struct Input)
 	Output.Text[Output.Length] = '\0'; // Zero terminate
 	return Output;
 }
+
+/*
+******************************************************************
+* - function name:	tempPrint()
+*
+* - description: 	reads n bytes from a file stream and prints them as TempX
+*
+* - parameter: 		number of bytes to print, filestream
+*
+* - return value: 	-
+******************************************************************
+*/
+void tempPrint(uint32_t size, FILE* stream)
+{
+    uint8_t temp;
+
+    for(uint32_t i = 0; i < size; i++)
+    {
+        (void)!fread(&temp, sizeof(uint8_t), 1, stream);
+        myPrint(", Temp%d: 0x%02X", i+1, temp);
+    }
+}

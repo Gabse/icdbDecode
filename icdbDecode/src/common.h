@@ -202,7 +202,7 @@ extern void InitString(int32_t, string_struct**);
 extern void InitRegular(int32_t, void**);
 extern key_struct* ParseKey(FILE*);
 extern void InitKey(key_struct**);
-string_struct CopyString(string_struct);
-
+extern string_struct CopyString(string_struct);
+extern void tempPrint(uint32_t size, FILE* stream);
 
 #endif //_COMMON_H

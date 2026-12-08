@@ -46,8 +46,8 @@ typedef enum uid_type_enum : uint8_t
 	uid_type_Path	 			= 0x04,
 	uid_type_Blk	 			= 0x05,
 	uid_type_Cmp	 			= 0x06,
-	uid_type_BSym		 		= 0x07,
-	uid_type_ISym		 		= 0x08,
+	uid_type_BSym		 		= 0x07, // Border Symbol?
+	uid_type_ISym		 		= 0x08,	// 
 	uid_type_Pin	 			= 0x09,
 	uid_type_BPin	 			= 0x0A,
 	uid_type_IPin	 			= 0x0B,
@@ -113,6 +113,19 @@ typedef enum uid_type_enum : uint8_t
 //	uid_type_					= 0x47,
 //	uid_type_					= 0x48,
 //	uid_type_					= 0x49,
+//	uid_type_					= 0x4A,
+//	uid_type_					= 0x4B,
+//	uid_type_					= 0x4C,
+//	uid_type_					= 0x4D,
+//	uid_type_					= 0x4E,
+//	uid_type_					= 0x4F,
+//	uid_type_					= 0x50,
+//	uid_type_					= 0x51,
+//	uid_type_					= 0x52,
+//	uid_type_					= 0x53,
+//	uid_type_					= 0x54,
+//	uid_type_					= 0x55,
+	uid_type_GraphicalStyle		= 0x56,
 
 	UIDSize,
 } uid_type_enum;
@@ -151,6 +164,7 @@ typedef union uid_union
 * Global Functions
 ******************************************************************
 */
+int ReadUidFile(char*, uint32_t);
 const char* printUidType(enum uid_type_enum);
 
 #endif //_UID_H

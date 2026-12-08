@@ -103,9 +103,19 @@ int parseSessionFolder(char* path, uint32_t pathlength)
 	char* SubPath = NULL;
 	uint32_t SubPathLen = 0;
 
+	error = ReadUidFile(path, pathlength);
+	if (error)
+	{
+		return error;
+	}
+
 	// Parse catlgatl
 	PathLen = assemblePath(&Path, path, pathlength, "cdbcatlg", sizeof("cdbcatlg"), DIR_SEPARATOR);
 	error = parseCdbcatlg(Path, PathLen);
+	if (error)
+	{
+		return error;
+	}
 	free(Path);
 	// Change to cdbblks
 	PathLen = assemblePath(&Path, path, pathlength, "cdbblks", sizeof("cdbblks"), DIR_SEPARATOR);
