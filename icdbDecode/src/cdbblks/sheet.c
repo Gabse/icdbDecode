@@ -62,28 +62,30 @@ void ProcessSheet(element_struct* sheet)
 		}
 		for (unsigned int i = 0; i < sheet->Length; i++)
 		{
+			sheet_struct* element = &(((sheet_struct*)(sheet->Data))[i]);
+
 			// Sheet size custom
-			(((sheet_struct*)(sheet->Data))[i]).Size.X = ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].EndCoord.X - ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].StartCoord.X;
-			(((sheet_struct*)(sheet->Data))[i]).Size.Y = ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].EndCoord.Y - ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].StartCoord.Y;
+			element->Size.X = ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].EndCoord.X - ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].StartCoord.X;
+			element->Size.Y = ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].EndCoord.Y - ((rectcoord_struct*)(*Dxdatl_BlockBBox).Data)[i].StartCoord.Y;
 
 			// Sheet Size presets
-			(((sheet_struct*)(sheet->Data))[i]).SizeCode = ((sheetsize_type*)(*Dxdatl_BlockSize).Data)[i];
+			element->SizeCode = ((sheetsize_type*)(*Dxdatl_BlockSize).Data)[i];
 
 			// Sheet Group
-			(((sheet_struct*)(sheet->Data))[i]).Group = ((int*)(*Dxdatl_Block2Grp).Data)[i];
+			element->Group = ((int*)(*Dxdatl_Block2Grp).Data)[i];
 
 			// Landscape/Portrait
-			if((((sheet_struct*)(sheet->Data))[i]).SizeCode == sheetsize_Custom || (((sheet_struct*)(sheet->Data))[i]).Size.X == (((sheet_struct*)(sheet->Data))[i]).Size.Y)
+			if(element->SizeCode == sheetsize_Custom || element->Size.X == element->Size.Y)
 			{
-				(((sheet_struct*)(sheet->Data))[i]).Orientation = sheetorientation_Custom;
+				element->Orientation = sheetorientation_Custom;
 			}
-			else if ((((sheet_struct*)(sheet->Data))[i]).Size.X > (((sheet_struct*)(sheet->Data))[i]).Size.Y)
+			else if (element->Size.X > element->Size.Y)
 			{
-				(((sheet_struct*)(sheet->Data))[i]).Orientation = sheetorientation_Landscape;
+				element->Orientation = sheetorientation_Landscape;
 			}
 			else
 			{
-				(((sheet_struct*)(sheet->Data))[i]).Orientation = sheetorientation_Portrait;
+				element->Orientation = sheetorientation_Portrait;
 			}
 		}
 	}

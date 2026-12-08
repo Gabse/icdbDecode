@@ -80,17 +80,19 @@ void ProcessNet(element_struct* net)
 		}
 		for (unsigned int i = 0; i < net->Length; i++)
 		{
+			net_struct* element = &(((net_struct*)(net->Data))[i]);
+
 			// Net
-			(((net_struct*)(net->Data))[i]).Net = ((int*)(*Dxdatl_NetDxD2Net).Data)[i];
+			element->Net = ((int*)(*Dxdatl_NetDxD2Net).Data)[i];
 
 			// UID
-			memcpy(&(((net_struct*)(net->Data))[i]).UID, &(((char*)(*Dxdatl_NetDxDUID).Data)[i * 8]), 8);
+			memcpy(&element->UID, &(((char*)(*Dxdatl_NetDxDUID).Data)[i * 8]), 8);
 
 			// Net ID
-			(((net_struct*)(net->Data))[i]).NetID = ((int*)(*Dxdatl_NetID).Data)[i];
+			element->NetID = ((int*)(*Dxdatl_NetID).Data)[i];
 
 			// Net name
-			(((net_struct*)(net->Data))[i]).Name = CopyString(((string_struct*)(*Dxdatl_NetLabel).Data)[i]);
+			element->Name = CopyString(((string_struct*)(*Dxdatl_NetLabel).Data)[i]);
 
 			// Segment
 			if (
@@ -98,22 +100,22 @@ void ProcessNet(element_struct* net)
 			(((int_array_struct*)(*Dxdatl_Net2GrpLabels).Data)[i].Length == ((int_array_struct*)(*Dxdatl_Net2GrpStyles).Data)[i].Length)
 			)
 			{
-				((net_struct*)(net->Data))[i].NumNetSegment = ((int_array_struct*)(*Dxdatl_Net2GrpLabels).Data)[i].Length;
-				((net_struct*)(net->Data))[i].NetSegment = calloc(((net_struct*)(net->Data))[i].NumNetSegment, sizeof(net_segment_struct));
-				if (((net_struct*)(net->Data))[i].NetSegment == NULL)
+				element->NumNetSegment = ((int_array_struct*)(*Dxdatl_Net2GrpLabels).Data)[i].Length;
+				element->NetSegment = calloc(element->NumNetSegment, sizeof(net_segment_struct));
+				if (element->NetSegment == NULL)
 				{
 					return;
 				}
-				for (unsigned int j = 0; j < ((net_struct*)(net->Data))[i].NumNetSegment; j++)
+				for (unsigned int j = 0; j < element->NumNetSegment; j++)
 				{
 					// Label
-					((((net_struct*)(net->Data))[i]).NetSegment)[j].Label = GetLabel(&cdbblks_label, (((int_array_struct*)(*Dxdatl_Net2GrpLabels).Data)[i].Data[j]).u32[0] - 1);
+					(element->NetSegment)[j].Label = GetLabel(&cdbblks_label, (((int_array_struct*)(*Dxdatl_Net2GrpLabels).Data)[i].Data[j]).u32[0] - 1);
 
 					// Segment
-					((((net_struct*)(net->Data))[i]).NetSegment)[j].Segment = GetSegment(&cdbblks_segment, (((int_array_struct*)(*Dxdatl_Net2GrpSegments).Data)[i].Data[j]).u32[0] - 1);
+					(element->NetSegment)[j].Segment = GetSegment(&cdbblks_segment, (((int_array_struct*)(*Dxdatl_Net2GrpSegments).Data)[i].Data[j]).u32[0] - 1);
 
 					// Line Property
-					((((net_struct*)(net->Data))[i]).NetSegment)[j].Property = GetProperty(&cdbblks_property, (((int_array_struct*)(*Dxdatl_Net2GrpStyles).Data)[i].Data[j]).u32[0] - 1);
+					(element->NetSegment)[j].Property = GetProperty(&cdbblks_property, (((int_array_struct*)(*Dxdatl_Net2GrpStyles).Data)[i].Data[j]).u32[0] - 1);
 				}
 			}
 		}

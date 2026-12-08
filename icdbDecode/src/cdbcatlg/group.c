@@ -70,23 +70,25 @@ void ProcessGroup(element_struct* group)
 		}
 		for (unsigned int i = 0; i < group->Length; i++)
 		{
+			group_struct* element = &(((group_struct*)(group->Data))[i]);
+
 			// Description
-			(((group_struct*)(group->Data))[i]).Description = CopyString(((string_struct*)(*Catlgatl_GroupDescription).Data)[i]);
+			element->Description = CopyString(((string_struct*)(*Catlgatl_GroupDescription).Data)[i]);
 
 			// DXDView
-			//(((group_struct*)(group->Data))[i]).DxDView = ((IntData*)(*Catlgatl_GroupDxDView).Data)[i].u32;
+			//element->DxDView = ((IntData*)(*Catlgatl_GroupDxDView).Data)[i].u32;
 			
 			// Name
-			(((group_struct*)(group->Data))[i]).Name = CopyString(((string_struct*)(*Catlgatl_GroupName).Data)[i]);
+			element->Name = CopyString(((string_struct*)(*Catlgatl_GroupName).Data)[i]);
 			
 			// Owner UID
-			memcpy(&(((group_struct*)(group->Data))[i]).OwnerUID, &(((char*)(*Catlgatl_GroupOwnerUID).Data)[i * 8]), 8);
+			memcpy(&element->OwnerUID, &(((char*)(*Catlgatl_GroupOwnerUID).Data)[i * 8]), 8);
 			
 			// Type
-			(((group_struct*)(group->Data))[i]).Type = ((IntData*)(*Catlgatl_GroupType).Data)[i].i32[0];
+			element->Type = ((IntData*)(*Catlgatl_GroupType).Data)[i].i32[0];
 			
 			// UID
-			memcpy(&(((group_struct*)(group->Data))[i]).UID, &(((char*)(*Catlgatl_GroupUID).Data)[i * 8]), 8);
+			memcpy(&element->UID, &(((char*)(*Catlgatl_GroupUID).Data)[i * 8]), 8);
 		}
 	}
 	else
@@ -112,13 +114,15 @@ void InitGroup(element_struct* group)
 	{
 		for(unsigned int i = 0; i< group->Length; i++)
 		{
-			if ((((group_struct*)(group->Data))[i]).Description.Text != NULL)
+			group_struct* element = &(((group_struct*)(group->Data))[i]);
+
+			if (element->Description.Text != NULL)
 			{
-				free((((group_struct*)(group->Data))[i]).Description.Text);
+				free(element->Description.Text);
 			}
-			if ((((group_struct*)(group->Data))[i]).Name.Text != NULL)
+			if (element->Name.Text != NULL)
 			{
-				free((((group_struct*)(group->Data))[i]).Name.Text);
+				free(element->Name.Text);
 			}
 		}
 		free(group->Data);

@@ -64,14 +64,16 @@ void ProcessJoint(element_struct* joint)
 		}
 		for (unsigned int i = 0; i < joint->Length; i++)
 		{
+			joint_struct* element = &(((joint_struct*)(joint->Data))[i]);
+
 			// Coordinate
-			(((joint_struct*)(joint->Data))[i]).Coord = ((coordinate_struct*)(*Dxdatl_JointPos).Data)[i];
+			element->Coord = ((coordinate_struct*)(*Dxdatl_JointPos).Data)[i];
 
 			// UID
-			(((joint_struct*)(joint->Data))[i]).UID = ((uid_union*)(*Dxdatl_Joint2UID).Data)[i];
+			element->UID = ((uid_union*)(*Dxdatl_Joint2UID).Data)[i];
 
 			// ID
-			//(((joint_struct*)(joint->Data))[i]).ID = ((int*)(*Dxdatl_JointID).Data)[i];
+			//element->ID = ((int*)(*Dxdatl_JointID).Data)[i];
 		}
 	}
 	else

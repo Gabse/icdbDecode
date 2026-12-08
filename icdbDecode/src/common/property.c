@@ -64,26 +64,28 @@ void ProcessProperty(element_struct* property)
 		}
 		for (unsigned int i = 0; i < property->Length; i++)
 		{
+			property_struct* element = &(((property_struct*)(property->Data))[i]);
+
 			// Line Color
-			(((property_struct*)(property->Data))[i]).LineColor = ((color_struct*)(*Dxdatl_Color).Data)[i];
+			element->LineColor = ((color_struct*)(*Dxdatl_Color).Data)[i];
 
 			// Line Style
-			(((property_struct*)(property->Data))[i]).LineType = ((style_type*)(*Dxdatl_Style).Data)[i];
+			element->LineType = ((style_type*)(*Dxdatl_Style).Data)[i];
 
 			// Line Thikness
-			(((property_struct*)(property->Data))[i]).Thickness = ((thikness_type*)(*Dxdatl_Thickness).Data)[i];
+			element->Thickness = ((thikness_type*)(*Dxdatl_Thickness).Data)[i];
 			
 			// Fill Style
-			(((property_struct*)(property->Data))[i]).Fill = ((fill_type*)(*Dxdatl_Fill).Data)[i];
+			element->Fill = ((fill_type*)(*Dxdatl_Fill).Data)[i];
 
 			// Fill Color
 			if (Dxdatl_ColorExt != NULL && property->Length == (*Dxdatl_ColorExt).LengthCalc) // Newer Versions have separate fill and border color
 			{
-				(((property_struct*)(property->Data))[i]).FillColor = ((color_struct*)(*Dxdatl_ColorExt).Data)[i];
+				element->FillColor = ((color_struct*)(*Dxdatl_ColorExt).Data)[i];
 			}
 			else
 			{
-				(((property_struct*)(property->Data))[i]).FillColor = (((property_struct*)(property->Data))[i]).LineColor;
+				element->FillColor = element->LineColor;
 			}
 				
 		}

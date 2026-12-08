@@ -63,15 +63,17 @@ void ProcessSegment(element_struct* segment)
 		}
 		for (unsigned int i = 0; i < segment->Length; i++)
 		{
-			((segment_struct*)(segment->Data))[i].numSegment = ((int_array_struct*)(*Dxdatl_Segments).Data)[i].Length;
-			((segment_struct*)(segment->Data))[i].Segment = calloc(((segment_struct*)(segment->Data))[i].numSegment, sizeof(segment_section_struct));
-			if (((segment_struct*)(segment->Data))[i].Segment == NULL)
+			segment_struct* element = &(((segment_struct*)(segment->Data))[i]);
+
+			element->numSegment = ((int_array_struct*)(*Dxdatl_Segments).Data)[i].Length;
+			element->Segment = calloc(element->numSegment, sizeof(segment_section_struct));
+			if (element->Segment == NULL)
 			{
 				return;
 			}
 			int idx_acc = -1;
 
-			for (unsigned int j = 0; j < ((segment_struct*)(segment->Data))[i].numSegment; j++)
+			for (unsigned int j = 0; j < element->numSegment; j++)
 			{
 				unsigned int idx = (((int_array_struct*)(*Dxdatl_Segments).Data)[i].Data)[j].i32[0];
 				idx_acc += idx + 1;
@@ -86,14 +88,14 @@ void ProcessSegment(element_struct* segment)
 
 				// Start Joint
 				addr = ((LongData*)(((key_struct*)(Dxdatl_Segment2Joints))->Data))[idx_acc - 1].i32[0];
-				((segment_struct*)(segment->Data))[i].Segment[j].StartJoint = GetJoint(&cdbblks_joint, addr - 1);
+				element->Segment[j].StartJoint = GetJoint(&cdbblks_joint, addr - 1);
 
 				// End Joint
 				addr = ((LongData*)(((key_struct*)(Dxdatl_Segment2Joints))->Data))[idx_acc - 1].i32[1];
-				((segment_struct*)(segment->Data))[i].Segment[j].EndJoint = GetJoint(&cdbblks_joint, addr - 1);
+				element->Segment[j].EndJoint = GetJoint(&cdbblks_joint, addr - 1);
 
 				// ID
-				//((segment_struct*)(segment->Data))[i].Segment[j].ID = ((int*)(*Dxdatl_SegmentID).Data)[i];
+				//element->Segment[j].ID = ((int*)(*Dxdatl_SegmentID).Data)[i];
 			}
 		}
 	}

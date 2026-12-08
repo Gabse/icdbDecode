@@ -62,11 +62,13 @@ void ProcessPage(element_struct* page)
 		}
 		for (unsigned int i = 0; i < page->Length; i++)
 		{
+			page_struct* element = &(((page_struct*)(page->Data))[i]);
+
 			// Name
-			(((page_struct*)(page->Data))[i]).Name = CopyString(((string_struct*)(*Catlgatl_MdlNam).Data)[i]);
+			element->Name = CopyString(((string_struct*)(*Catlgatl_MdlNam).Data)[i]);
 
 			// UID
-			memcpy(&(((page_struct*)(page->Data))[i]).UID, &(((char*)(*Catlgatl_BlkUID).Data)[i * 8]), 8);
+			memcpy(&element->UID, &(((char*)(*Catlgatl_BlkUID).Data)[i * 8]), 8);
 		}
 	}
 	else
@@ -120,4 +122,3 @@ page_struct GetPage(element_struct* page, unsigned int idx)
 	}
 	return (page_struct) { 0 };
 }
-

@@ -69,6 +69,8 @@ void ProcessLine(element_struct* property, element_struct* line)
 		unsigned int cnt = 0;
 		for (unsigned int i = 0; i < line->Length; i++)
 		{
+			line_struct* element = &(((line_struct*)(line->Data))[i]);
+
 			// Line Start/Stop Coordinate
 			if (((int_array_struct*)(*Dxdatl_LinePointX).Data)[i].Length == ((int_array_struct*)(*Dxdatl_LinePointY).Data)[i].Length)
 			{
@@ -83,22 +85,23 @@ void ProcessLine(element_struct* property, element_struct* line)
 				int Y;
 				for (unsigned int j = 0; j < ((line_struct*)(line->Data))[i].numSegment; j++)
 				{
+					line_segment_struct* subelement = &((element->Segment)[j]);
 					if (j == 0) // First Element inits accumulator
 					{
 						X = ((int_array_struct*)(*Dxdatl_LinePointX).Data)[i].Data[j].i32[0];
 						Y = ((int_array_struct*)(*Dxdatl_LinePointY).Data)[i].Data[j].i32[0];
-						((((line_struct*)(line->Data))[i]).Segment)[j].Start.X = X;
-						((((line_struct*)(line->Data))[i]).Segment)[j].Start.Y = Y;
+						subelement->Start.X = X;
+						subelement->Start.Y = Y;
 					}
 					else
 					{
-						((((line_struct*)(line->Data))[i]).Segment)[j].Start = ((((line_struct*)(line->Data))[i]).Segment)[j - 1].End;
+						subelement->Start = (element->Segment)[j - 1].End;
 					}
 					// Accumulate
 					X += ((int_array_struct*)(*Dxdatl_LinePointX).Data)[i].Data[j + 1].i32[0] + 1;
 					Y += ((int_array_struct*)(*Dxdatl_LinePointY).Data)[i].Data[j + 1].i32[0] + 1;
-					((((line_struct*)(line->Data))[i]).Segment)[j].End.X = X;
-					((((line_struct*)(line->Data))[i]).Segment)[j].End.Y = Y;
+					subelement->End.X = X;
+					subelement->End.Y = Y;
 
 					// Line Endings
 					if (
@@ -110,22 +113,22 @@ void ProcessLine(element_struct* property, element_struct* line)
 						(*Dxdatl_LineStartingCap).LengthCalc > cnt
 						)
 					{
-						((((line_struct*)(line->Data))[i]).Segment)[j].EndingStart = ((lineending_type*)(*Dxdatl_LineStartingCap).Data)[cnt];
-						((((line_struct*)(line->Data))[i]).Segment)[j].EndingEnd = ((lineending_type*)(*Dxdatl_LineEndingCap).Data)[cnt];
-						((((line_struct*)(line->Data))[i]).Segment)[j].EndingSize = ((lineending_type*)(*Dxdatl_LineArrowSize).Data)[cnt];
+						subelement->EndingStart = ((lineending_type*)(*Dxdatl_LineStartingCap).Data)[cnt];
+						subelement->EndingEnd = ((lineending_type*)(*Dxdatl_LineEndingCap).Data)[cnt];
+						subelement->EndingSize = ((lineending_type*)(*Dxdatl_LineArrowSize).Data)[cnt];
 						cnt++;
 					}
 				}
 			}
 
 			// UID
-			memcpy(&(((line_struct*)(line->Data))[i]).UID, &(((char*)(*Dxdatl_LineUID).Data)[i*8]), 8);
+			memcpy(&element->UID, &(((char*)(*Dxdatl_LineUID).Data)[i*8]), 8);
 
 			// IDDXD
-			(((line_struct*)(line->Data))[i]).IDDxD = ((int*)(*Dxdatl_LineIDDxD).Data)[i];
+			element->IDDxD = ((int*)(*Dxdatl_LineIDDxD).Data)[i];
 
 			// Line Property
-			(((line_struct*)(line->Data))[i]).Property = GetProperty(property, ((int*)(*Dxdatl_Line2Style).Data)[i] - 1);
+			element->Property = GetProperty(property, ((int*)(*Dxdatl_Line2Style).Data)[i] - 1);
 		
 		}
 	}

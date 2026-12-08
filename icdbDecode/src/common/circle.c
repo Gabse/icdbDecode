@@ -67,18 +67,20 @@ void ProcessCircle(element_struct* property, element_struct* circle)
 		}
 		for (unsigned int i = 0; i < circle->Length; i++)
 		{
+			circle_struct* element = &(((circle_struct*)(circle->Data))[i]);
+
 			// Line Property
-			(((circle_struct*)(circle->Data))[i]).Property = GetProperty(property, ((int*)(*Dxdatl_Circle2Style).Data)[i] - 1);
+			element->Property = GetProperty(property, ((int*)(*Dxdatl_Circle2Style).Data)[i] - 1);
 
 			// IDDXD
-			(((circle_struct*)(circle->Data))[i]).IDDxD = ((int*)(*Dxdatl_CircleIDDxD).Data)[i];
+			element->IDDxD = ((int*)(*Dxdatl_CircleIDDxD).Data)[i];
 
 			// Coordinates
-			(((circle_struct*)(circle->Data))[i]).CenterCoord = ((coordinate_struct*)(*Dxdatl_CirclePos).Data)[i];
-			(((circle_struct*)(circle->Data))[i]).Radius = ((int*)(*Dxdatl_CircleRadius).Data)[i];
+			element->CenterCoord = ((coordinate_struct*)(*Dxdatl_CirclePos).Data)[i];
+			element->Radius = ((int*)(*Dxdatl_CircleRadius).Data)[i];
 
 			// UID
-			memcpy(&(((circle_struct*)(circle->Data))[i]).UID, &(((char*)(*Dxdatl_CircleUID).Data)[i*8]), 8);
+			memcpy(&element->UID, &(((char*)(*Dxdatl_CircleUID).Data)[i*8]), 8);
 		}
 	}
 	else

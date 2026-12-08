@@ -62,14 +62,15 @@ void ProcessText(element_struct* text, element_struct* textdata)
 		}
 		for (unsigned int i = 0; i < text->Length; i++)
 		{
+			text_struct* element = &(((text_struct*)(text->Data))[i]);
 			// String
-			(((text_struct*)(text->Data))[i]).String = CopyString(((string_struct*)(*Dxdatl_TextString).Data)[i]);
+			element->String = CopyString(((string_struct*)(*Dxdatl_TextString).Data)[i]);
 
 			// UID
-			memcpy(&(((text_struct*)(text->Data))[i]).UID, &(((char*)(*Dxdatl_TextUID).Data)[i*8]), 8);
+			memcpy(&element->UID, &(((char*)(*Dxdatl_TextUID).Data)[i*8]), 8);
 
 			// Text formating
-			(((text_struct*)(text->Data))[i]).TextData = GetTextdata(textdata, ((int*)(*Dxdatl_Text2TextData).Data)[i] - 1);
+			element->TextData = GetTextdata(textdata, ((int*)(*Dxdatl_Text2TextData).Data)[i] - 1);
 		}
 	}
 	else

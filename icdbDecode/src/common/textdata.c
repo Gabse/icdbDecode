@@ -72,68 +72,70 @@ void ProcessTextdata(element_struct* textdata)
 		}
 		for (unsigned int i = 0; i < textdata->Length; i++)
 		{
+			textdata_struct* element = &(((textdata_struct*)(textdata->Data))[i]);
+
 			// Line Color
-			(((textdata_struct*)(textdata->Data))[i]).LineColor = ((color_struct*)(*Dxdatl_TextColor).Data)[i];
+			element->LineColor = ((color_struct*)(*Dxdatl_TextColor).Data)[i];
 
 			// Fill Color
 			if (Dxdatl_TextColorExt != NULL && textdata->Length == (*Dxdatl_TextColorExt).LengthCalc) // Newer Versions have separate fill and border color
 			{
-				(((textdata_struct*)(textdata->Data))[i]).FillColor = ((color_struct*)(*Dxdatl_TextColorExt).Data)[i];
+				element->FillColor = ((color_struct*)(*Dxdatl_TextColorExt).Data)[i];
 			}
 			else
 			{
-				(((textdata_struct*)(textdata->Data))[i]).FillColor = (((textdata_struct*)(textdata->Data))[i]).LineColor;
+				element->FillColor = element->LineColor;
 			}
 
 			// Font
 			if (((string_struct*)(*Dxdatl_TextFont).Data)[i].Length == 0) // not visible
 			{
-				(((textdata_struct*)(textdata->Data))[i]).Font.Font = font_None;
+				element->Font.Font = font_None;
 			}
 			else if (((string_struct*)(*Dxdatl_TextFont).Data)[i].Length == 1) // 1 digit font code
 			{
-				(((textdata_struct*)(textdata->Data))[i]).Font.Font = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[0] - '0';
+				element->Font.Font = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[0] - '0';
 			}
 			else if (((string_struct*)(*Dxdatl_TextFont).Data)[i].Length == 2) // 2 digit font code
 			{
-				(((textdata_struct*)(textdata->Data))[i]).Font.Font = (((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[0] - '0') * 10;
-				(((textdata_struct*)(textdata->Data))[i]).Font.Font += ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[1] - '0';
+				element->Font.Font = (((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[0] - '0') * 10;
+				element->Font.Font += ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[1] - '0';
 			}
 			else // custom font
 			{
-				(((textdata_struct*)(textdata->Data))[i]).Font.Font = font_Custom;
+				element->Font.Font = font_Custom;
 				uint32_t FontNameStart = strchr(((string_struct*)(*Dxdatl_TextFont).Data)[i].Text, '|') - ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text + 1; // get index of Font name
-				(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen = strchr(((string_struct*)(*Dxdatl_TextFont).Data)[i].Text + FontNameStart, '|') - ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text - FontNameStart;
-				(((textdata_struct*)(textdata->Data))[i]).Font.CustomFont = calloc((((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 1, sizeof(char));
-				if ((((textdata_struct*)(textdata->Data))[i]).Font.CustomFont == NULL) // Custom Font
+				element->Font.FontNameLen = strchr(((string_struct*)(*Dxdatl_TextFont).Data)[i].Text + FontNameStart, '|') - ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text - FontNameStart;
+				element->Font.CustomFont = calloc(element->Font.FontNameLen + 1, sizeof(char));
+				if (element->Font.CustomFont == NULL) // Custom Font
 				{
 					return;
 				}
-				memcpy((((textdata_struct*)(textdata->Data))[i]).Font.CustomFont, ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text + FontNameStart, (((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen);
-				(((textdata_struct*)(textdata->Data))[i]).Font.CustomFont[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen] = '\0'; // Zero terminate
-				(((textdata_struct*)(textdata->Data))[i]).Font.unknown2 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 3] - '0';
-				(((textdata_struct*)(textdata->Data))[i]).Font.unknown3 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 5] - '0';
-				(((textdata_struct*)(textdata->Data))[i]).Font.Strikeout = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 7] - '0';
-				(((textdata_struct*)(textdata->Data))[i]).Font.Underline = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 9] - '0';
-				(((textdata_struct*)(textdata->Data))[i]).Font.Bold = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 11] - '0';
-				(((textdata_struct*)(textdata->Data))[i]).Font.unknown4 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 13] - '0';
-				(((textdata_struct*)(textdata->Data))[i]).Font.unknown5 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[(((textdata_struct*)(textdata->Data))[i]).Font.FontNameLen + 15] - '0';
+				memcpy(element->Font.CustomFont, ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text + FontNameStart, element->Font.FontNameLen);
+				element->Font.CustomFont[element->Font.FontNameLen] = '\0'; // Zero terminate
+				element->Font.unknown2 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 3] - '0';
+				element->Font.unknown3 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 5] - '0';
+				element->Font.Strikeout = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 7] - '0';
+				element->Font.Underline = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 9] - '0';
+				element->Font.Bold = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 11] - '0';
+				element->Font.unknown4 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 13] - '0';
+				element->Font.unknown5 = ((string_struct*)(*Dxdatl_TextFont).Data)[i].Text[element->Font.FontNameLen + 15] - '0';
 			}
 
 			// IDDXD
-			//(((textdata_struct*)(textdata->Data))[i]).IDDxD = ((int*)(*Dxdatl_TextIDDxD).Data)[i];
+			//element->IDDxD = ((int*)(*Dxdatl_TextIDDxD).Data)[i];
 
 			// Orientation
-			(((textdata_struct*)(textdata->Data))[i]).Orientation = ((textrotation_type*)(*Dxdatl_TextOrient).Data)[i];
+			element->Orientation = ((textrotation_type*)(*Dxdatl_TextOrient).Data)[i];
 
 			// Origin
-			(((textdata_struct*)(textdata->Data))[i]).Origin = ((textorigin_type*)(*Dxdatl_TextOrigin).Data)[i];
+			element->Origin = ((textorigin_type*)(*Dxdatl_TextOrigin).Data)[i];
 
 			// Coordinate
-			(((textdata_struct*)(textdata->Data))[i]).Position = ((coordinate_struct*)(*Dxdatl_TextPos).Data)[i];
+			element->Position = ((coordinate_struct*)(*Dxdatl_TextPos).Data)[i];
 
 			// Size
-			(((textdata_struct*)(textdata->Data))[i]).Size = ((int*)(*Dxdatl_TextSize).Data)[i];			
+			element->Size = ((int*)(*Dxdatl_TextSize).Data)[i];			
 		}
 	}
 	else

@@ -78,20 +78,22 @@ void ProcessBus(element_struct* bus)
 		unsigned int cnt = 0;
 		for (unsigned int i = 0; i < bus->Length; i++)
 		{
+			bus_struct* element = &(((bus_struct*)(bus->Data))[i]);
+
 			// Bus name
-			(((bus_struct*)(bus->Data))[i]).Name = CopyString(((string_struct*)(*Blkatl_BusNam).Data)[i]);
+			element->Name = CopyString(((string_struct*)(*Blkatl_BusNam).Data)[i]);
 
 			// UID
-			memcpy(&(((bus_struct*)(bus->Data))[i]).UID, &(((char*)(*Blkatl_BusUID).Data)[i * 8]), 8);
+			memcpy(&element->UID, &(((char*)(*Blkatl_BusUID).Data)[i * 8]), 8);
 
 			// Type code
 			if (Blkatl_BusType != NULL && (*Blkatl_BusType).LengthCalc == bus->Length) // Not present on older versions
 			{
-				(((bus_struct*)(bus->Data))[i]).BusType = ((int*)(*Blkatl_BusType).Data)[i];
+				element->BusType = ((int*)(*Blkatl_BusType).Data)[i];
 			}
 			else
 			{
-				(((bus_struct*)(bus->Data))[i]).BusType = 0;
+				element->BusType = 0;
 			}
 
 			if (
@@ -100,35 +102,35 @@ void ProcessBus(element_struct* bus)
 				(((int_array_struct*)(*Dxdatl_Bus2GrpSegments).Data)[i].Length == ((int_array_struct*)(*Dxdatl_BusID).Data)[i].Length)
 				)
 			{
-				((bus_struct*)(bus->Data))[i].BusSegmentLen = ((int_array_struct*)(*Dxdatl_Bus2GrpSegments).Data)[i].Length;
-				((bus_struct*)(bus->Data))[i].BusSegment = calloc(((bus_struct*)(bus->Data))[i].BusSegmentLen, sizeof(bus_segment_struct));
-				if (((bus_struct*)(bus->Data))[i].BusSegment == NULL)
+				element->BusSegmentLen = ((int_array_struct*)(*Dxdatl_Bus2GrpSegments).Data)[i].Length;
+				element->BusSegment = calloc(element->BusSegmentLen, sizeof(bus_segment_struct));
+				if (element->BusSegment == NULL)
 				{
 					return;
 				}
-				for (unsigned int j = 0; j < ((bus_struct*)(bus->Data))[i].BusSegmentLen; j++)
+				for (unsigned int j = 0; j < element->BusSegmentLen; j++)
 				{
 					// Buses without custom names don't have a label entry, leading to a mismatch between Bus2GrpSegments and the other bus->Data data. Detect bus->Dataes without name ("$" Prefix) and skip them
-					if ((((bus_struct*)(bus->Data))[i]).Name.Text[0] != '$')
+					if (element->Name.Text[0] != '$')
 					{
 						if (((*Dxdatl_Bus2GrpLabels).LengthCalc > cnt) && (((int_array_struct*)(*Dxdatl_Bus2GrpSegments).Data)[i].Length == ((int_array_struct*)(*Dxdatl_Bus2GrpLabels).Data)[cnt].Length))
 						{
-							((((bus_struct*)(bus->Data))[i]).BusSegment)[j].Label = GetLabel(&cdbblks_label, (((int_array_struct*)(*Dxdatl_Bus2GrpLabels).Data)[cnt].Data[j]).u32[0] - 1);
+							(element->BusSegment)[j].Label = GetLabel(&cdbblks_label, (((int_array_struct*)(*Dxdatl_Bus2GrpLabels).Data)[cnt].Data[j]).u32[0] - 1);
 						}
 						cnt++;
 					}
 
 					// Bus Segment
-					((((bus_struct*)(bus->Data))[i]).BusSegment)[j].Segment = GetSegment(&cdbblks_segment, (((int_array_struct*)(*Dxdatl_Bus2GrpSegments).Data)[i].Data[j]).u32[0] - 1);
+					(element->BusSegment)[j].Segment = GetSegment(&cdbblks_segment, (((int_array_struct*)(*Dxdatl_Bus2GrpSegments).Data)[i].Data[j]).u32[0] - 1);
 
 					// Bus Property
-					((((bus_struct*)(bus->Data))[i]).BusSegment)[j].Property = GetProperty(&cdbblks_property, (((int_array_struct*)(*Dxdatl_Bus2GrpStyles).Data)[i].Data[j]).u32[0] - 1);
+					(element->BusSegment)[j].Property = GetProperty(&cdbblks_property, (((int_array_struct*)(*Dxdatl_Bus2GrpStyles).Data)[i].Data[j]).u32[0] - 1);
 
 					// Group
-					((((bus_struct*)(bus->Data))[i]).BusSegment)[j].Group = (((int_array_struct*)(*Dxdatl_Bus2Grps).Data)[i].Data[j]).u32[0];
+					(element->BusSegment)[j].Group = (((int_array_struct*)(*Dxdatl_Bus2Grps).Data)[i].Data[j]).u32[0];
 
 					// BusDXD
-					((((bus_struct*)(bus->Data))[i]).BusSegment)[j].BusID = (((int_array_struct*)(*Dxdatl_BusID).Data)[i].Data[j]).u32[0];
+					(element->BusSegment)[j].BusID = (((int_array_struct*)(*Dxdatl_BusID).Data)[i].Data[j]).u32[0];
 				}
 			}
 		}

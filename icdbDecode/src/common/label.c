@@ -79,38 +79,42 @@ void ProcessLabel(element_struct* label, element_struct* textdata)
 			{
 				return;
 			}
-			(((label_struct*)(label->Data))[i]).SublableNum = ((int_array_struct*)(*Dxdatl_LabelInverted).Data)[i].Length;
-			(((label_struct*)(label->Data))[i]).Sublable = calloc((((label_struct*)(label->Data))[i]).SublableNum, sizeof(sublabel_struct));
-			if ((((label_struct*)(label->Data))[i]).Sublable == NULL)
+			
+			label_struct* element = &(((label_struct*)(label->Data))[i]);
+
+			element->SublableNum = ((int_array_struct*)(*Dxdatl_LabelInverted).Data)[i].Length;
+			element->Sublable = calloc(element->SublableNum, sizeof(sublabel_struct));
+			if (element->Sublable == NULL)
 			{
 				return;
 			}
-			for (unsigned int j = 0; j < (((label_struct*)(label->Data))[i]).SublableNum; j++)
+			for (unsigned int j = 0; j < element->SublableNum; j++)
 			{
+				sublabel_struct* subelement = &(element->Sublable[j]);
 				// Inverted. Unknown what this does
-				(((label_struct*)(label->Data))[i]).Sublable[j].Inverted = ((int_array_struct*)(*Dxdatl_LabelInverted).Data)[i].Data[j].i32[0];
+				subelement->Inverted = ((int_array_struct*)(*Dxdatl_LabelInverted).Data)[i].Data[j].i32[0];
 
 				// Scope. Unknown what this does
-				(((label_struct*)(label->Data))[i]).Sublable[j].Scope = ((int_array_struct*)(*Dxdatl_LabelScope).Data)[i].Data[j].i32[0];
+				subelement->Scope = ((int_array_struct*)(*Dxdatl_LabelScope).Data)[i].Data[j].i32[0];
 
 				// Segment
-				(((label_struct*)(label->Data))[i]).Sublable[j].SegmentNum = ((int_array_struct*)(*Dxdatl_LabelSegmentNum).Data)[i].Data[j].i32[0];
+				subelement->SegmentNum = ((int_array_struct*)(*Dxdatl_LabelSegmentNum).Data)[i].Data[j].i32[0];
 
 				// Visibility
-				(((label_struct*)(label->Data))[i]).Sublable[j].Visibility = ((int_array_struct*)(*Dxdatl_LabelVisibility).Data)[i].Data[j].i32[0];
+				subelement->Visibility = ((int_array_struct*)(*Dxdatl_LabelVisibility).Data)[i].Data[j].i32[0];
 
 				// Text Formating
-				(((label_struct*)(label->Data))[i]).Sublable[j].TextData = GetTextdata(textdata, ((int_array_struct*)(*Dxdatl_Label2TextData).Data)[i].Data[j].i32[0] - 1);
+				subelement->TextData = GetTextdata(textdata, ((int_array_struct*)(*Dxdatl_Label2TextData).Data)[i].Data[j].i32[0] - 1);
 			}
 
 			if (Dxdatl_LabelIDDxD != NULL && label->Length == (*Dxdatl_LabelIndexDxDNet).LengthCalc)
 			{
 				// IndexDXD. UID
-				memcpy(&(((label_struct*)(label->Data))[i]).IndexDxDNet, &(((char*)(*Dxdatl_LabelIndexDxDNet).Data)[i * 8]), 8);
+				memcpy(&element->IndexDxDNet, &(((char*)(*Dxdatl_LabelIndexDxDNet).Data)[i * 8]), 8);
 			}
 
 			// IDDXD
-			//(((label_struct*)(label->Data))[i]).IDDXD = ((int*)(*Dxdatl_LabelIDDxD).Data)[i];
+			//element->IDDXD = ((int*)(*Dxdatl_LabelIDDxD).Data)[i];
 		}
 	}
 	else

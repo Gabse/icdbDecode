@@ -61,6 +61,7 @@ int ParseGrpobj(element_struct* grpobj, char* path, uint32_t pathlength, char* f
 
 		for (unsigned int i = 0; i < grpobj->Length; i++)
 		{
+			grpobj_struct* element = &(((grpobj_struct*)(grpobj->Data))[i]);
 			// Simple Safety
 			if ((ftell(sourceFile) + sizeof(uid_union)) + sizeof(unsigned int) > FileEnd)
 			{
@@ -68,23 +69,23 @@ int ParseGrpobj(element_struct* grpobj, char* path, uint32_t pathlength, char* f
 			}
 
 			// UID
-			(void)!fread(&((grpobj_struct*)(grpobj->Data))[i].UID.UID8[0], sizeof(uid_union), 1, sourceFile);
+			(void)!fread(&element->UID.UID8[0], sizeof(uid_union), 1, sourceFile);
 
 			// Number of group
-			(void)!fread(&((grpobj_struct*)(grpobj->Data))[i].numGroup, sizeof(unsigned int), 1, sourceFile);
-			((grpobj_struct*)(grpobj->Data))[i].group = calloc(((grpobj_struct*)(grpobj->Data))[i].numGroup, sizeof(unsigned int));
-			if (((grpobj_struct*)(grpobj->Data))[i].group == NULL)
+			(void)!fread(&element->numGroup, sizeof(unsigned int), 1, sourceFile);
+			element->group = calloc(element->numGroup, sizeof(unsigned int));
+			if (element->group == NULL)
 			{
 				return -1;
 			}
 
 			// Simple Safety
-			if ((ftell(sourceFile) + sizeof(unsigned int) * ((grpobj_struct*)(grpobj->Data))[i].numGroup) > FileEnd)
+			if ((ftell(sourceFile) + sizeof(unsigned int) * element->numGroup) > FileEnd)
 			{
 				break;
 			}
 			// Read group
-			(void)!fread(((grpobj_struct*)(grpobj->Data))[i].group, sizeof(unsigned int), ((grpobj_struct*)(grpobj->Data))[i].numGroup, sourceFile);
+			(void)!fread(element->group, sizeof(unsigned int), element->numGroup, sourceFile);
 		}
 		return 0;
 	}
@@ -177,4 +178,3 @@ unsigned int InsideGroup(element_struct* grpobj, uid_union UID, unsigned int gro
 	}
 	return 0;
 }
-

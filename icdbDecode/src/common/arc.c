@@ -69,19 +69,21 @@ void ProcessArc(element_struct* property, element_struct* arc)
 		}
 		for (unsigned int i = 0; i < arc->Length; i++)
 		{
+			arc_struct* element = &(((arc_struct*)(arc->Data))[i]);
+			
 			// Line Property
-			(((arc_struct*)(arc->Data))[i]).Property = GetProperty(property, ((int*)(*Dxdatl_Arc2Style).Data)[i] - 1);
+			element->Property = GetProperty(property, ((int*)(*Dxdatl_Arc2Style).Data)[i] - 1);
 
 			// Start/End/Mid point
-			(((arc_struct*)(arc->Data))[i]).EndCoord = ((coordinate_struct*)(*Dxdatl_ArcEnd).Data)[i];
-			(((arc_struct*)(arc->Data))[i]).StartCoord = ((coordinate_struct*)(*Dxdatl_ArcStart).Data)[i];
-			(((arc_struct*)(arc->Data))[i]).MidCoord = ((coordinate_struct*)(*Dxdatl_ArcMid).Data)[i];
+			element->EndCoord = ((coordinate_struct*)(*Dxdatl_ArcEnd).Data)[i];
+			element->StartCoord = ((coordinate_struct*)(*Dxdatl_ArcStart).Data)[i];
+			element->MidCoord = ((coordinate_struct*)(*Dxdatl_ArcMid).Data)[i];
 
 			// ID
-			(((arc_struct*)(arc->Data))[i]).IDDxD = ((int*)(*Dxdatl_ArcIDDxD).Data)[i];
+			element->IDDxD = ((int*)(*Dxdatl_ArcIDDxD).Data)[i];
 
 			// UID
-			memcpy(&(((arc_struct*)(arc->Data))[i]).UID, &(((char*)(*Dxdatl_ArcUID).Data)[i*8]), 8);
+			memcpy(&element->UID, &(((char*)(*Dxdatl_ArcUID).Data)[i*8]), 8);
 		}
 	}
 	else

@@ -65,18 +65,20 @@ void ProcessRectangle(element_struct* property, element_struct* rectangle)
 		}
 		for (unsigned int i = 0; i < rectangle->Length; i++)
 		{
+			rectangle_struct* element = &(((rectangle_struct*)(rectangle->Data))[i]);
+
 			// Line Property
-			(((rectangle_struct*)(rectangle->Data))[i]).Property = GetProperty(property, ((int*)(*Dxdatl_Rect2Style).Data)[i] - 1);
+			element->Property = GetProperty(property, ((int*)(*Dxdatl_Rect2Style).Data)[i] - 1);
 
 			// Start/End Coordinate
-			(((rectangle_struct*)(rectangle->Data))[i]).EndCoord = ((rectcoord_struct*)(*Dxdatl_RectCoord).Data)[i].EndCoord;
-			(((rectangle_struct*)(rectangle->Data))[i]).StartCoord = ((rectcoord_struct*)(*Dxdatl_RectCoord).Data)[i].StartCoord;
+			element->EndCoord = ((rectcoord_struct*)(*Dxdatl_RectCoord).Data)[i].EndCoord;
+			element->StartCoord = ((rectcoord_struct*)(*Dxdatl_RectCoord).Data)[i].StartCoord;
 
 			// IDDXD
-			(((rectangle_struct*)(rectangle->Data))[i]).IDDxD = ((int*)(*Dxdatl_RectIDDxD).Data)[i];
+			element->IDDxD = ((int*)(*Dxdatl_RectIDDxD).Data)[i];
 
 			// UID
-			memcpy(&(((rectangle_struct*)(rectangle->Data))[i]).UID, &(((char*)(*Dxdatl_RectUID).Data)[i*8]), 8);
+			memcpy(&(element->UID), &(((char*)(*Dxdatl_RectUID).Data)[i*8]), 8);
 		}
 	}
 	else
