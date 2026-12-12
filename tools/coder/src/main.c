@@ -45,7 +45,7 @@ void AnalyzerClose();
 */
 FILE* Cfile = NULL;
 FILE* Hfile = NULL;
-void* list = NULL;
+list_struct* list = NULL;
 char* name = NULL;
 char* nameSmall = NULL;
 char* nameBig = NULL;
@@ -302,26 +302,7 @@ int AnalyzerOpen()
 */
 void AnalyzerWrite(FILE* sourceFile, char* Key, unsigned int KeyLen)
 {
-	unsigned int numNames = list_elements(list) - 1;
-	char* nameTemp = NULL;
-
-	for (unsigned int i = 0; i < numNames; i++)
-	{
-		// Check for duplicates
-		nameLen = list_get(list, i, (void**)&nameTemp);
-		int comp = strcmp(nameTemp, Key);
-		if (comp == 0) // Key already in list
-		{
-			return;
-		}
-		else if (comp > 0) // Append keys to list in alphabetic order
-		{
-			list_add(list, i, Key, KeyLen + 1);
-			return;
-		}
-	}
-	// Append Names to list
-	list_append(list, Key, KeyLen + 1);
+	list_add_string_order(list, Key, KeyLen + 1);
 }
 
 /*
@@ -337,7 +318,7 @@ void AnalyzerWrite(FILE* sourceFile, char* Key, unsigned int KeyLen)
 */
 void AnalyzerClose()
 {
-	unsigned int numNames = list_elements(list) - 1;
+	unsigned int numNames = list_elements(list);
 	char* nameTemp = NULL;
 	
 	for (unsigned int i = 0; i < numNames; i++)

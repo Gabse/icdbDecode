@@ -18,19 +18,43 @@
 
 /*
 ******************************************************************
+* Structures
+******************************************************************
+*/
+typedef struct list_element_struct
+{
+	void* previous_element;
+	void* next_element;
+	void* data;
+	unsigned int length;
+	unsigned int debug;
+}list_element_struct;
+
+typedef struct list_struct
+{
+	list_element_struct* head;
+	list_element_struct* tail;
+	unsigned int element_num;
+	unsigned int total_size;
+}list_struct;
+
+/*
+******************************************************************
 * Global Variables
 ******************************************************************
 */
-void* list_init();
-void* list_address(void*, unsigned int);
-unsigned int list_size(void*);
-unsigned int list_elements(void*);
-unsigned int list_append(void*, void*, unsigned int);
-void list_add(void*, unsigned int, void*, unsigned int);
-void list_remove(void*, unsigned int);
-unsigned int list_get(void*, unsigned int, void**);
-void list_cleanup(void**);
-unsigned int list_to_memblk(void* , void**);
+list_struct* list_init();
+void* list_address(list_struct*, unsigned int);
+unsigned int list_size(list_struct*);
+unsigned int list_elements(list_struct*);
+unsigned int list_append(list_struct*, void*, unsigned int);
+void list_add(list_struct*, unsigned int, void*, unsigned int);
+void list_add_idx(list_struct* list, list_element_struct* currentelement, void* element, unsigned int size);
+void list_remove(list_struct*, unsigned int);
+unsigned int list_get(list_struct*, unsigned int, void**);
+void list_cleanup(list_struct**);
+unsigned int list_to_memblk(list_struct* , void**);
+void list_add_string_order(list_struct* list, char* string, unsigned int StringLen);
 
 /*
 ******************************************************************

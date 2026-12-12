@@ -873,7 +873,7 @@ int decompress(char* input, int InputSize, char** output)
 	ZStream.next_in = (unsigned char*)input;
 	int DecompressedSize = 0;
 
-	void* list = list_init();
+	list_struct* list = list_init();
 	myPrint("    Compressed file. decompressing...\n");
 
 	// Init Decompression

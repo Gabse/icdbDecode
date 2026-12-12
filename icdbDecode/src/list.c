@@ -27,19 +27,6 @@
 
 /*
 ******************************************************************
-* Global Defines
-******************************************************************
-*/
-typedef struct list_element_struct
-{
-	void* previous_element;
-	void* next_element;
-	void* data;
-	unsigned int length;
-}list_element_struct;
-
-/*
-******************************************************************
 * Global Functions
 ******************************************************************
 */
@@ -55,16 +42,26 @@ typedef struct list_element_struct
 * - return value: 	pointer to first list element;
 ******************************************************************
 */
-void* list_init()
+list_struct* list_init()
 {
-	list_element_struct* list = NULL;
-	list = calloc(1, sizeof(list_element_struct)); // Reserve memory
+	list_struct* list = NULL;
+	list = calloc(1, sizeof(list_struct)); // Reserve memory
 	if (list != NULL)
 	{
-		list->previous_element = NULL;			// Link next element back
-		list->next_element = NULL;				// Terminate list
-		list->data = NULL;						// Zero data of next element
-		list->length = 0;						// Zero length of next element
+		// Add head and tail element
+		list->head = calloc(1, sizeof(list_element_struct)); // Reserve memory
+		list->tail = calloc(1, sizeof(list_element_struct)); // Reserve memory
+		if (list->head != NULL && list->tail != NULL)
+		{
+			list->head->previous_element = NULL;			// Link element
+			list->head->next_element = list->tail;			// Terminate list
+			list->tail->previous_element = list->head;		// Link element back
+			list->tail->next_element = NULL;				// Terminate list
+			list->head->data = list->tail->data = NULL;		// Zero data of next element
+			list->head->length =list->tail->length = 0;		// Zero length of next element
+			list->head->debug = list->tail->debug = 0;
+		}
+		list->element_num  = list->total_size = 0;
 	}
 	return list;
 }
@@ -75,21 +72,39 @@ void* list_init()
 *
 * - description: 	returns the memory address of a specific list element
 *
-* - parameter: 		pointer to head element; index to element
+* - parameter: 		pointer to list; index to element
 *
 * - return value: 	memory address of specified or last element
 ******************************************************************
 */
-void* list_address(void* head, unsigned int address)
+void* list_address(list_struct* list, unsigned int address)
 {
-	list_element_struct* list = head;
-	unsigned int element = 0;
-	while (list->next_element != NULL && element < address) // Iterate to element or end of list
+	if(address >= list->element_num)	// end of list
 	{
-		list = list->next_element;							// Go to next entry
-		element++;											// Count up list elements
+		return list->tail->previous_element;
 	}
-	return list;
+	else if(address > (list->element_num / 2))	// itterate from tail to head
+	{
+		list_element_struct* list_element = list->tail->previous_element;
+		unsigned int element = list->element_num;
+		while (list_element->previous_element != NULL && element > address) // Iterate to element
+		{
+			list_element = list_element->previous_element;		// Go to next entry
+			element--;											// Count up list elements
+		}
+		return list_element;
+	}
+	else // itterate from head to tail
+	{
+		list_element_struct* list_element = list->head;
+		int element = 0;
+		while (list_element->next_element != NULL && element < address + 1) // Iterate to element
+		{
+			list_element = list_element->next_element;			// Go to next entry
+			element++;											// Count up list elements
+		}
+		return list_element;
+	}
 }
 
 /*
@@ -98,21 +113,14 @@ void* list_address(void* head, unsigned int address)
 *
 * - description: 	count the total payload size of a list
 *
-* - parameter: 		pointer to head element
+* - parameter: 		pointer to list
 *
 * - return value: 	size
 ******************************************************************
 */
-unsigned int list_size(void* head)
+unsigned int list_size(list_struct* list)
 {
-	list_element_struct* list = head;
-	unsigned int totalsize = 0;
-	while (list != NULL)					// Iterate over whole list
-	{
-		totalsize += list->length;			// Calculate total entry size
-		list = list->next_element;			// Jump to next entry
-	}
-	return totalsize;
+	return list->total_size;
 }
 
 /*
@@ -121,21 +129,14 @@ unsigned int list_size(void* head)
 *
 * - description: 	count the number of entry�s in a list
 *
-* - parameter: 		pointer to head element
+* - parameter: 		pointer to list
 *
 * - return value: 	number of elements in this list
 ******************************************************************
 */
-unsigned int list_elements(void* head)
+unsigned int list_elements(list_struct* list)
 {
-	list_element_struct* list = head;
-	unsigned int returnvalue = 0;
-	while (list != NULL)					// Iterate to end of list
-	{
-		list = list->next_element;			// Go to next entry
-		returnvalue++;						// Count list elements
-	}
-	return returnvalue;
+	return list->element_num;
 }
 
 /*
@@ -144,15 +145,15 @@ unsigned int list_elements(void* head)
 *
 * - description: 	appends data to the end of a list
 *
-* - parameter: 		pointer to head element; pointer to data; size of data
+* - parameter: 		pointer to list; pointer to data; size of data
 *
 * - return value: 	number of elements in this list
 ******************************************************************
 */
-unsigned int list_append(void* head, void* element, unsigned int size)
+unsigned int list_append(list_struct* list, void* element, unsigned int size)
 {
-	list_add(head, 0xFFFFFFFF, element, size);	// Append to list
-	return list_elements(head);					// Return size of list
+	list_add(list, 0xFFFFFFFF, element, size);	// Append to list
+	return list->element_num;					// Return size of list
 }
 
 /*
@@ -161,41 +162,55 @@ unsigned int list_append(void* head, void* element, unsigned int size)
 *
 * - description: 	adds an element to an arbitrary position of a list
 *
-* - parameter: 		pointer to head element; index into list; pointer to data; size of data
+* - parameter: 		pointer to list; index into list; pointer to data; size of data
 *
 * - return value: 	-
 ******************************************************************
 */
-void list_add(void* head, unsigned int address, void* element, unsigned int size)
+void list_add(list_struct* list, unsigned int address, void* element, unsigned int size)
+{
+	list_add_idx(list, list_address(list, address), element, size);
+}
+
+/*
+******************************************************************
+* - function name:	list_add_idx()
+*
+* - description: 	adds an element after the passed element
+*
+* - parameter: 		pointer to list; index into list; pointer to data; size of data
+*
+* - return value: 	-
+******************************************************************
+*/
+void list_add_idx(list_struct* list, list_element_struct* currentelement, void* element, unsigned int size)
 {
 	list_element_struct* newelement = calloc(1, sizeof(list_element_struct));	// Reserve memory for new element
 	if (newelement != NULL)
 	{
-		// Remap Data
-		list_element_struct* currentelement = list_address(head, address);	// Insert new element before this element
-		newelement->data = currentelement->data;
-		newelement->length = currentelement->length;
-
 		// New data
 		if(size > 0)
 		{
-			currentelement->data = calloc(size, sizeof(char));			// Reserve memory for data
-			memcpy(currentelement->data, element, size);				// Copy over data
+			newelement->data = calloc(size, sizeof(char));		// Reserve memory for data
+			if(newelement->data != NULL)
+			{
+				memcpy(newelement->data, element, size);		// Copy over data
+			}
 		}
 		else
 		{
-			currentelement->data = NULL;
+			newelement->data = NULL;
 		}
-		currentelement->length = size;								// Store size of data to new list entry
+		newelement->length = size;								// Store size of data to new list entry
 
 		// Insert newelement after currentelement in the list
 		newelement->next_element = currentelement->next_element;
-		currentelement->next_element = newelement;
-		if (((list_element_struct*)(currentelement->previous_element)) != NULL) // Head element has no previous element
-		{
-			((list_element_struct*)(currentelement->previous_element))->next_element = newelement;
-		}
-		newelement->previous_element = currentelement->previous_element;
+		newelement->previous_element = currentelement;
+
+		((list_element_struct*)(newelement->previous_element))->next_element = newelement;
+		((list_element_struct*)(newelement->next_element))->previous_element = newelement;
+		list->element_num++;
+		list->total_size += size;
 	}
 }
 
@@ -205,40 +220,24 @@ void list_add(void* head, unsigned int address, void* element, unsigned int size
 *
 * - description: 	removes an element from an arbitrary position of a list
 *
-* - parameter: 		pointer to head element; index into list
+* - parameter: 		pointer to list; index into list
 *
 * - return value: 	-
 ******************************************************************
 */
-void list_remove(void* head, unsigned int address)
+void list_remove(list_struct* list, unsigned int address)
 {
-	list_element_struct* currentelement = list_address(head, address);	// Remove this element
+	list_element_struct* currentelement = list_address(list, address);	// Remove this element
 	if(currentelement->data != NULL)
 	{
 		free(currentelement->data);
 	}
-	if (currentelement == head) // Head element can not be removed. copy data form next, and remove next
-	{
-		if (currentelement->next_element != NULL) // Next element existing
-		{
-			currentelement = currentelement->next_element;
-			((list_element_struct*)head)->data = currentelement->data;
-			((list_element_struct*)head)->length = currentelement->length;
-			((list_element_struct*)head)->next_element = currentelement->next_element;
-		}
-		else
-		{
-			return;
-		}
-	}
-	else
-	{
-		((list_element_struct*)(currentelement->previous_element))->next_element = currentelement->next_element;
-	}
-	if (((list_element_struct*)(currentelement->next_element)) != NULL) // last element has no next element either
-	{
-		((list_element_struct*)(currentelement->next_element))->previous_element = currentelement->previous_element;
-	}
+
+	((list_element_struct*)(currentelement->next_element))->previous_element = currentelement->previous_element;
+	((list_element_struct*)(currentelement->previous_element))->next_element = currentelement->next_element;
+
+	list->total_size -= currentelement->length;
+	list->element_num--;
 	free(currentelement);
 }
 
@@ -248,14 +247,14 @@ void list_remove(void* head, unsigned int address)
 *
 * - description: 	returns the data and length of a list element
 *
-* - parameter: 		pointer to head element; index into list; pointer to where the data is
+* - parameter: 		pointer to list; index into list; pointer to where the data is
 *
 * - return value: 	-
 ******************************************************************
 */
-unsigned int list_get(void* head, unsigned int address, void** destination)
+unsigned int list_get(list_struct* list, unsigned int address, void** destination)
 {
-	list_element_struct* currentelement = list_address(head, address);	// Get element
+	list_element_struct* currentelement = list_address(list, address);	// Get element
 	*destination = currentelement->data;
 	return currentelement->length;
 }
@@ -266,26 +265,27 @@ unsigned int list_get(void* head, unsigned int address, void** destination)
 *
 * - description: 	recursively removes list
 *
-* - parameter: 		pointer to head element
+* - parameter: 		pointer to list
 *
 * - return value: 	-
 ******************************************************************
 */
-void list_cleanup(void** head)
+void list_cleanup(list_struct** list)
 {
-	list_element_struct* list = *head;
+	list_element_struct* list_element = (*list)->head;
 	list_element_struct* nextlist = NULL;
-	while (list != NULL)			// Iterate over whole list
+	while (list_element != NULL)			// Iterate over whole list
 	{
-		nextlist = list->next_element;	// Backup next entry address
-		if (list->data != NULL)
+		nextlist = list_element->next_element;	// Backup next entry address
+		if (list_element->data != NULL)
 		{
-			free(list->data);		// Free data
+			free(list_element->data);		// Free data
 		}
-		free(list);					// Free list element
-		list = nextlist;			// Jump to next list entry
+		free(list_element);					// Free list element
+		list_element = nextlist;			// Jump to next list entry
 	}
-	head = NULL;					// Clear head element
+	free(*list);					// Free list element
+	*list = NULL;					// Clear head element
 }
 
 /*
@@ -294,27 +294,63 @@ void list_cleanup(void** head)
 *
 * - description: 	transforms a list into a block of memory
 *
-* - parameter: 		pointer to head element; pointer pointer to where to put the data
+* - parameter: 		pointer to list; pointer pointer to where to put the data
 *
 * - return value: 	size of block
 ******************************************************************
 */
-unsigned int list_to_memblk(void* head, void** destination)
+unsigned int list_to_memblk(list_struct* list, void** destination)
 {
-	list_element_struct* list = head;
+	list_element_struct* entry = list->head->next_element;
 	unsigned int totalsize = 0;
-	char* dest = NULL;
-	dest = calloc(list_size(head), sizeof(char));	// Reserve memory for entire data
-	list = head;									// Return to first list element
-	while (list->next_element != NULL)				// Iterate over whole list
+	*destination = calloc(list->total_size, sizeof(char));	// Reserve memory for entire data
+	if(*destination == NULL)
 	{
-		if(list->data != NULL)
-		{
-			memcpy(dest + totalsize, list->data, list->length);	// Append data from list to complete data block
-		}
-		totalsize += list->length;					// Inc size
-		list = list->next_element;					// Jump to next entry
+		return 0;
 	}
-	*destination = dest;
-	return totalsize;
+	while (entry != list->tail)				// Iterate over whole list
+	{
+		if(entry->data != NULL)
+		{
+			memcpy(*destination + totalsize, entry->data, entry->length);	// Append data from list to complete data block
+		}
+		totalsize += entry->length;			// Inc size
+		entry = entry->next_element;		// Jump to next entry
+	}
+	return list->total_size;
+}
+
+
+/*
+******************************************************************
+* - function name:	list_add_string_order()
+*
+* - description: 	adds a new list entry in alphabetic order
+*
+* - parameter: 		pointer to list; pointer to string, lenth of string
+*
+* - return value: 	-
+******************************************************************
+*/
+void list_add_string_order(list_struct* list, char* string, unsigned int StringLen)
+{
+	list_element_struct* list_element = list->head->next_element;
+	while (list_element->next_element != NULL) 	// Iterate to element
+	{
+		if(list_element->data != NULL)
+		{
+			int comp = strcmp(list_element->data, string);
+			if (comp == 0) 		// Key already in list
+			{
+				return;
+			}
+			else if (comp > 0) 	// Append keys to list in alphabetic order
+			{
+				list_add_idx(list, list_element, string, StringLen);
+				return;
+			}
+		}
+		list_element = list_element->next_element;	// Go to next entry
+	}
+	list_add_idx(list, list_element->previous_element, string, StringLen); // Add to end of list
 }
