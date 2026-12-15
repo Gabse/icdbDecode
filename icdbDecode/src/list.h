@@ -27,7 +27,6 @@ typedef struct list_element_struct
 	void* next_element;
 	void* data;
 	unsigned int length;
-	unsigned int debug;
 }list_element_struct;
 
 typedef struct list_struct
@@ -43,24 +42,24 @@ typedef struct list_struct
 * Global Variables
 ******************************************************************
 */
-list_struct* list_init();
-void* list_address(list_struct*, unsigned int);
-unsigned int list_size(list_struct*);
-unsigned int list_elements(list_struct*);
-unsigned int list_append(list_struct*, void*, unsigned int);
-void list_add(list_struct*, unsigned int, void*, unsigned int);
-void list_add_idx(list_struct* list, list_element_struct* currentelement, void* element, unsigned int size);
-void list_remove(list_struct*, unsigned int);
-unsigned int list_get(list_struct*, unsigned int, void**);
-void list_cleanup(list_struct**);
-unsigned int list_to_memblk(list_struct* , void**);
-void list_add_string_order(list_struct* list, char* string, unsigned int StringLen);
+extern list_struct* list_init();
+extern void* list_address(list_struct*, unsigned int);
+extern unsigned int list_size(list_struct*);
+extern unsigned int list_elements(list_struct*);
+extern unsigned int list_append(list_struct*, void*, unsigned int);
+extern void list_add(list_struct*, unsigned int, void*, unsigned int);
+extern void list_add_idx(list_struct* list, list_element_struct* currentelement, void* element, unsigned int size);
+extern void list_remove(list_struct*, unsigned int);
+extern unsigned int list_get(list_struct*, unsigned int, void**);
+extern void list_cleanup(list_struct**);
+extern unsigned int list_to_memblk(list_struct* , void**);
+extern void list_add_order(list_struct* list, void* data, unsigned int DataLen, int(*Qualifier)(void*, void*));
+extern int StringCompare(void* String1, void* String2);
 
 /*
 ******************************************************************
 * Global Functions
 ******************************************************************
 */
-
 
 #endif //_LIST_H

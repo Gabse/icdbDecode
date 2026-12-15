@@ -302,7 +302,7 @@ int AnalyzerOpen()
 */
 void AnalyzerWrite(FILE* sourceFile, char* Key, unsigned int KeyLen)
 {
-	list_add_string_order(list, Key, KeyLen + 1);
+	list_add_order(list, Key, KeyLen + 1, StringCompare);
 }
 
 /*

@@ -59,7 +59,6 @@ list_struct* list_init()
 			list->tail->next_element = NULL;				// Terminate list
 			list->head->data = list->tail->data = NULL;		// Zero data of next element
 			list->head->length =list->tail->length = 0;		// Zero length of next element
-			list->head->debug = list->tail->debug = 0;
 		}
 		list->element_num  = list->total_size = 0;
 	}
@@ -320,37 +319,52 @@ unsigned int list_to_memblk(list_struct* list, void** destination)
 	return list->total_size;
 }
 
-
 /*
 ******************************************************************
-* - function name:	list_add_string_order()
+* - function name:	list_add_order()
 *
-* - description: 	adds a new list entry in alphabetic order
+* - description: 	adds a new list entry in order
 *
-* - parameter: 		pointer to list; pointer to string, lenth of string
+* - parameter: 		pointer to list; pointer to data, lenth of data, qualifier function pointer
 *
 * - return value: 	-
 ******************************************************************
 */
-void list_add_string_order(list_struct* list, char* string, unsigned int StringLen)
+void list_add_order(list_struct* list, void* data, unsigned int DataLen, int(*Qualifier)(void*, void*))
 {
 	list_element_struct* list_element = list->head->next_element;
 	while (list_element->next_element != NULL) 	// Iterate to element
 	{
 		if(list_element->data != NULL)
 		{
-			int comp = strcmp(list_element->data, string);
+			int comp = Qualifier(list_element->data, data);
 			if (comp == 0) 		// Key already in list
 			{
 				return;
 			}
 			else if (comp > 0) 	// Append keys to list in alphabetic order
 			{
-				list_add_idx(list, list_element, string, StringLen);
+				list_add_idx(list, list_element, data, DataLen);
 				return;
 			}
 		}
 		list_element = list_element->next_element;	// Go to next entry
 	}
-	list_add_idx(list, list_element->previous_element, string, StringLen); // Add to end of list
+	list_add_idx(list, list_element->previous_element, data, DataLen); // Add to end of list
+}
+
+/*
+******************************************************************
+* - function name:	StringCompare()
+*
+* - description: 	Swrapper for strcmp to pass as function pointer
+*
+* - parameter: 		String 1, String 2
+*
+* - return value: 	compare result
+******************************************************************
+*/
+int StringCompare(void* String1, void* String2)
+{
+	return strcmp(String1, String2);
 }
