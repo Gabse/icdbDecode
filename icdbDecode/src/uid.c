@@ -155,6 +155,7 @@ const char* text_uid_type[] = {
 */
 int ReadUidFile(char* path, uint32_t pathlength)
 {
+    return 0;
     FILE* sourceFile;
     uint32_t Len;
     uid_union UID;
@@ -285,9 +286,25 @@ int ReadUidFile(char* path, uint32_t pathlength)
                     //myPrint(printUidType(UID.UID_Splitt.UID_Type));
                     //myPrint("\n");
                     break;
+                    case 0xE5:
+                    tempPrint(4, sourceFile);
+                    break;
+                    case 0xE9:
+                    tempPrint(5, sourceFile);
+                    break;
+                    case 0xCB:
+                    tempPrint(10, sourceFile);
+                    break;
+                    break;
+                    case 0x03:
+                    tempPrint(3, sourceFile);
+                    break;
+                    case 0x01:
+                    tempPrint(3, sourceFile);
+                    break;
 
                     default:
-                    myPrint("Unknown UID code 0x%02X @ 0x%02X!", type, ftell(sourceFile) - FileStart - 1);
+                    myPrint("Unknown UID code 0x%02X @ 0x%02X!\n", type, ftell(sourceFile) - FileStart - 1);
                     fclose(sourceFile);
                     return -1;
                     break;
