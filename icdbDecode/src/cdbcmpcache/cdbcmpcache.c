@@ -32,6 +32,10 @@
 #include "../common/line.h" 		// Required for ProcessLine
 #include "../common/rectangle.h"	// Required for ProcessRectangle
 #include "../common/text.h"			// Required for ProcessText
+#include "./prop.h"		// Required for ProcessComponentprop
+#include "./pin.h"					// Required for ProcessPin
+#include "./cmp.h"					// Required for ProcessCmp
+#include "./attr.h"					// Required for ProcessCmp
 
 /*
 ******************************************************************
@@ -46,6 +50,10 @@ element_struct cdbcmpcache_property = { 0, NULL };
 element_struct cdbcmpcache_rectangle = { 0, NULL };
 element_struct cdbcmpcache_text = { 0, NULL };
 element_struct cdbcmpcache_textdata = { 0, NULL };
+element_struct cdbcmpcache_prop = { 0, NULL };
+element_struct cdbcmpcache_pin = { 0, NULL };
+element_struct cdbcmpcache_cmp = { 0, NULL };
+element_struct cdbcmpcache_attr = { 0, NULL };
 
 /*
 ******************************************************************
@@ -80,6 +88,10 @@ int parseCdbcmpcache(char* path, uint32_t pathlength)
 		ProcessLine(&cdbcmpcache_property, &cdbcmpcache_line);
 		ProcessRectangle(&cdbcmpcache_property, &cdbcmpcache_rectangle);
 		ProcessText(&cdbcmpcache_text, &cdbcmpcache_textdata);
+		ProcessProp(&cdbcmpcache_prop);
+		ProcessPin(&cdbcmpcache_pin, &cdbcmpcache_property, &cdbcmpcache_label, &cdbcmpcache_prop);
+		ProcessCmp(&cdbcmpcache_cmp, &cdbcmpcache_pin, &cdbcmpcache_prop);
+		ProcessAttr(&cdbcmpcache_attr, &cdbcmpcache_textdata);
 	}
 
 	InitDxdatl();
@@ -108,4 +120,8 @@ void initCdbcmpcache(void)
 	InitLine(&cdbcmpcache_line);
 	InitRectangle(&cdbcmpcache_rectangle);
 	InitText(&cdbcmpcache_text);
+	InitProp(&cdbcmpcache_prop);
+	InitPin(&cdbcmpcache_pin);
+	InitCmp(&cdbcmpcache_cmp);
+	InitAttr(&cdbcmpcache_attr);
 }

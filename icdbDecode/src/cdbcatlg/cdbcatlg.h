@@ -32,6 +32,7 @@
 extern element_struct cdbcatlg_group;
 extern element_struct cdbcatlg_grpobj;
 extern element_struct cdbcatlg_page;
+extern element_struct cdbcatlg_component;
 
 /*
 ******************************************************************

@@ -24,7 +24,8 @@
 #include <stdlib.h>						// Required for calloc to work properly
 #include "stringutil.h"					// Required for assemblePath
 #include "uid.h"						// Required for uid_union
-#include "./kicad/kicad_schematic.h"	// Required for StoreAsKicadFile
+#include "./kicad/kicad_schematic.h"	// Required for StoreAsKicadSchematicFile
+#include "./kicad/kicad_library.h"		// Required for StoreAsKicadLibraryFile
 #include "./cdbcatlg/page.h"			// Required for page
 #include "./cdbcatlg/cdbcatlg.h"		// Required for parseCatlgatl
 #include "./cdbblks/cdbblks.h"			// Required for parseCdbblks
@@ -117,6 +118,17 @@ int parseSessionFolder(char* path, uint32_t pathlength)
 		return error;
 	}
 	free(Path);
+
+	// Parse Component
+	PathLen = assemblePath(&Path, path, pathlength, "cdbcmpcache", sizeof("cdbcmpcache"), DIR_SEPARATOR);
+	error = parseCdbcmpcache(Path, PathLen);
+	if(!error)
+	{
+		error += StoreAsKicadLibrary(Exportpath, sizeof(Exportpath));
+	}
+	initCdbcmpcache();
+	free(Path);
+
 	// Change to cdbblks
 	PathLen = assemblePath(&Path, path, pathlength, "cdbblks", sizeof("cdbblks"), DIR_SEPARATOR);
 	for (uint32_t i = 0; i < cdbcatlg_page.Length; i++)

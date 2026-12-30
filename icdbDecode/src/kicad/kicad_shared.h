@@ -43,6 +43,7 @@
 #define UserBaseLineThickness 0.1
 #define NewKiCad 0 // Create Kicad for 9.99 required for filling pattern
 #define KiCadSchematicFileEnding ".kicad_sch" // File ending for exported KiCad schematic file
+#define KiCadLibraryFileEnding ".kicad_sym" // File ending for exported KiCad lib file
 
 /*
 ******************************************************************

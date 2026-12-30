@@ -26,6 +26,7 @@
 #include "grpobj.h" 		// Required for ParseGrpobj
 #include "page.h" 			// Required for ParsePage
 #include "group.h" 			// Required for ParseGroup
+#include "component.h" 		// Required for ParseComponent
 
 /*
 ******************************************************************
@@ -35,6 +36,7 @@
 element_struct cdbcatlg_group = { 0, NULL };
 element_struct cdbcatlg_grpobj = { 0, NULL };
 element_struct cdbcatlg_page = { 0, NULL };
+element_struct cdbcatlg_component = { 0, NULL };
 
 /*
 ******************************************************************
@@ -65,6 +67,7 @@ int parseCdbcatlg(char* path, uint32_t pathlength)
 	{
 		ProcessPage(&cdbcatlg_page);
 		ProcessGroup(&cdbcatlg_group);
+		ProcessComponent(&cdbcatlg_component);
 	}
 
 	InitCatlgatl();
@@ -86,5 +89,7 @@ void initCdbcatlg(void)
 {
 	InitPage(&cdbcatlg_page);
 	InitGroup(&cdbcatlg_group);
+	InitComponent(&cdbcatlg_component);
+
 	InitGrpobj(&cdbcatlg_grpobj);
 }

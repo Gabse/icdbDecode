@@ -37,6 +37,9 @@ extern element_struct cdbcmpcache_property;
 extern element_struct cdbcmpcache_rectangle;
 extern element_struct cdbcmpcache_text;
 extern element_struct cdbcmpcache_textdata;
+extern element_struct cdbcmpcache_prop;
+extern element_struct cdbcmpcache_pin;
+extern element_struct cdbcmpcache_cmp;
 
 /*
 ******************************************************************
